@@ -71,6 +71,12 @@ flowchart LR
     L --> BR[Claude on Bedrock<br/>hospital AWS account]
 ```
 
+<p align="center">
+  <img src="demo-decision.png" alt="The decision page on a synthetic case: a decision per stage, the findings with their quotes, and the masked text sent to the model" width="70%">
+  <br>
+  <sub>A synthetic demo case. Identifiers are masked before the model sees the text, and every finding is highlighted where it was found.</sub>
+</p>
+
 Infrastructure is defined as code with AWS CDK. API Gateway's 30-second limit could not be raised, so every request is designed to finish within it.
 
 ## Hystro - the blinded rating app
@@ -83,4 +89,3 @@ Three physicians rated each case, in two separate steps, without seeing each oth
 - **61 automated database checks** run the real migrations on an in-memory Postgres to prove the blinding rules hold.
 - Public repository with no patient data, names or keys.
 
-<!-- screenshots: add images to assets/ and reference them here -->
