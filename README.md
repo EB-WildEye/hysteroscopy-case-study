@@ -2,8 +2,6 @@
 
 A retrospective diagnostic accuracy study at a hospital gynecology department. From a Hebrew admission note and ultrasound report, the system decides, for each stage of a hysteroscopy, whether it should be performed by a **young specialist** or an **experienced specialist**, and shows the exact words behind every finding. Its decisions are compared with physicians' independent ratings, collected in a blinded rating app built for the study.
 
-**Why:** specialists spend hours deciding who should perform each procedure, a decision a model can take on. Automating it frees their time for more surgery and clinical procedures, instead of desk work.
-
 > The model's source code is private. The rating app is open source: [Hystro](https://github.com/EB-WildEye/Hystro-).
 
 <p align="center">
@@ -18,6 +16,10 @@ A retrospective diagnostic accuracy study at a hospital gynecology department. F
 **Stack:** AWS Bedrock · Claude Sonnet 4.5 · Python 3.12 · Lambda · API Gateway · Cognito · AWS CDK · AWS Amplify · Next.js · Supabase - Postgres with Row Level Security · Render
 
 ---
+
+## The problem it solves
+
+Specialists spend hours deciding who should perform each hysteroscopy, a young or an experienced specialist, stage by stage. It is a structured decision a model can take on. Automating it frees their time for more surgery and clinical procedures, instead of desk work.
 
 ## By the numbers
 
