@@ -1,0 +1,86 @@
+# Hysteroscopy complexity - an LLM decision-support study
+
+A retrospective diagnostic accuracy study at a hospital gynecology department. From a Hebrew admission note and ultrasound report, the system decides, for each stage of a hysteroscopy, whether it should be performed by a **young specialist** or an **experienced specialist**, and shows the exact words behind every finding. Its decisions are compared with physicians' independent ratings, collected in a blinded rating app built for the study.
+
+> The model's source code is private. The rating app is open source: [Hystro](https://github.com/EB-WildEye/Hystro-).
+
+**Role:** sole engineer - pipeline design, model integration, evaluation methodology, infrastructure, both web apps and the rating platform. Clinical rules and annotations by the study's physicians.
+
+**Stack:** AWS Bedrock · Claude Sonnet 4.5 · Python 3.12 · Lambda · API Gateway · Cognito · AWS CDK · AWS Amplify · Next.js · Supabase - Postgres with Row Level Security · Render
+
+---
+
+## Status
+
+| | |
+|---|---|
+| **Rating app** | Complete - three physicians rated every case, blinded |
+| **Model** | Frozen version run once on the held-out test set |
+| **Validation** | Comparison with the physicians' ratings in progress |
+
+---
+
+## Two projects, one study
+
+```mermaid
+flowchart LR
+    N[De-identified<br/>admission notes] --> M[Complexity model<br/>tags + decision rules]
+    N --> H[Hystro rating app<br/>3 physicians, blinded]
+    M --> D[Model decision<br/>per stage]
+    H --> R[Physician ratings<br/>per stage]
+    D --> V[Validation<br/>agreement · Cohen's kappa · Gwet's AC1 · McNemar]
+    R --> V
+```
+
+## The model
+
+The model does not just output an answer. It works in two separate, separately testable phases:
+
+```mermaid
+flowchart LR
+    IN[Admission note<br/>+ ultrasound] --> PHI[PHI masking]
+    PHI --> T[Phase 1: tagging<br/>Claude on Bedrock<br/>17 clinical features]
+    T --> Q{Evidence quote<br/>found in text?}
+    Q -- no --> F[Failed extraction]
+    Q -- yes --> RULES[Phase 2: decision rules<br/>deterministic code]
+    RULES --> OUT[Young or experienced<br/>for diagnostic entry<br/>and for the operative stage]
+    OUT --> EXP[Explanation:<br/>each flag + its exact words]
+```
+
+- **Every tag carries a verbatim evidence quote.** A quote that does not appear in the source text counts as a failed extraction, so hallucinated findings are caught automatically.
+- **No clinical knowledge lives in code.** Features, the glossary of terms, clinical notes and decision thresholds all come from a workbook the physicians own. Changing a rule means changing the workbook, never the code.
+- **PHI masking runs before every model call**, even though the notes arrive de-identified.
+
+## Evaluation methodology
+
+- **Split drawn once, before any run:** 30 development cases in batches of 10, and 71 held-out test cases, stratified by pathology type.
+- **The test set runs only on frozen code:** the working tree must be clean and the commit must carry a `frozen-` tag.
+- **The physicians' ratings stay sealed during development** and are opened only for the final validation.
+- **Reproducible runs:** a pinned, dated model version, and a cache keyed on the model, prompt, schema and masking rules, so any change starts a fresh run.
+- **Metrics:** agreement, Cohen's kappa, Gwet's AC1 and an exact McNemar test, per stage.
+
+## The product
+
+A doctor pastes an admission note and gets a decision for each stage, with the reasoning shown as tagged findings and the quotes behind them.
+
+```mermaid
+flowchart LR
+    U[Doctor] --> WEB[Next.js page<br/>AWS Amplify]
+    WEB -->|signed in| API[API Gateway<br/>Cognito authorizer]
+    API --> L[Lambda<br/>mask · tag · decide]
+    L --> BR[Claude on Bedrock<br/>hospital AWS account]
+```
+
+Infrastructure is defined as code with AWS CDK. API Gateway's 30-second limit could not be raised, so every request is designed to finish within it.
+
+## Hystro - the blinded rating app
+
+Three physicians rated each case, in two separate steps, without seeing each other's answers.
+
+- **Blinding is enforced in the database, not in the UI.** Row Level Security returns only a reviewer's own ratings; another reviewer's rating cannot be read, written or inferred through the API.
+- **Append-only audit trail** of every rating change, readable only by the admin.
+- **Admin dashboard** with agreement statistics - Fleiss' and Cohen's kappa - disputed cases, and Excel and PDF exports.
+- **61 automated database checks** run the real migrations on an in-memory Postgres to prove the blinding rules hold.
+- Public repository with no patient data, names or keys.
+
+<!-- screenshots: add images to assets/ and reference them here -->
