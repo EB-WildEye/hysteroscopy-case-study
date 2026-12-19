@@ -27,7 +27,7 @@ A retrospective diagnostic accuracy study at a hospital gynecology department. F
 | **17** | clinical features, each tagged with a verbatim quote |
 | **2** | stages decided per case: diagnostic entry and the operative procedure |
 | **3** | physicians rating blind |
-| **61** | automated database checks proving the blinding |
+| **85** | automated database checks proving the blinding |
 | **30 s** | API limit that every request is built to finish within |
 
 ## Status
@@ -108,6 +108,6 @@ Three physicians rated each case, in two separate steps, without seeing each oth
 - **Blinding is enforced in the database, not in the UI.** Row Level Security returns only a reviewer's own ratings; another reviewer's rating cannot be read, written or inferred through the API.
 - **Append-only audit trail** of every rating change, readable only by the admin.
 - **Admin dashboard** with agreement statistics - Fleiss' and Cohen's kappa - disputed cases, and Excel and PDF exports.
-- **61 automated database checks** run the real migrations on an in-memory Postgres to prove the blinding rules hold.
+- **85 automated database checks** run the real migrations on an in-memory Postgres to prove the blinding rules hold.
 - Public repository with no patient data, names or keys.
 
