@@ -2,6 +2,8 @@
 
 A retrospective diagnostic accuracy study at a hospital gynecology department. From a Hebrew admission note and ultrasound report, the system decides, for each stage of a hysteroscopy, whether it should be performed by a **young specialist** or an **experienced specialist**, and shows the exact words behind every finding. Its decisions are compared with physicians' independent ratings, collected in a blinded rating app built for the study.
 
+**Why:** specialists spend hours deciding who should perform each procedure, a decision a model can take on. Automating it frees their time for more surgery and clinical procedures, instead of desk work.
+
 > The model's source code is private. The rating app is open source: [Hystro](https://github.com/EB-WildEye/Hystro-).
 
 <p align="center">
@@ -16,6 +18,17 @@ A retrospective diagnostic accuracy study at a hospital gynecology department. F
 **Stack:** AWS Bedrock · Claude Sonnet 4.5 · Python 3.12 · Lambda · API Gateway · Cognito · AWS CDK · AWS Amplify · Next.js · Supabase - Postgres with Row Level Security · Render
 
 ---
+
+## By the numbers
+
+| | |
+|---|---|
+| **101** | cases in a split drawn once: **30** development, **71** held out |
+| **17** | clinical features, each tagged with a verbatim quote |
+| **2** | stages decided per case: diagnostic entry and the operative procedure |
+| **3** | physicians rating blind |
+| **61** | automated database checks proving the blinding |
+| **30 s** | API limit that every request is built to finish within |
 
 ## Status
 
@@ -89,6 +102,8 @@ Infrastructure is defined as code with AWS CDK. API Gateway's 30-second limit co
 ## Hystro - the blinded rating app
 
 Three physicians rated each case, in two separate steps, without seeing each other's answers.
+
+- **Rating is a card deck.** Each case is two cards, one per stage. Swipe right for a young specialist, left for an experienced one; buttons and arrow keys do the same, and the operative card can also be marked not applicable.
 
 - **Blinding is enforced in the database, not in the UI.** Row Level Security returns only a reviewer's own ratings; another reviewer's rating cannot be read, written or inferred through the API.
 - **Append-only audit trail** of every rating change, readable only by the admin.
