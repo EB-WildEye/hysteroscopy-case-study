@@ -41,7 +41,7 @@ flowchart LR
 
 ## The model
 
-The model does not just output an answer. It works in two separate, separately testable phases:
+The model works in two phases, each tested on its own:
 
 ```mermaid
 flowchart LR
