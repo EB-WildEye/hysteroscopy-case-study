@@ -4,6 +4,13 @@ A retrospective diagnostic accuracy study at a hospital gynecology department. F
 
 > The model's source code is private. The rating app is open source: [Hystro](https://github.com/EB-WildEye/Hystro-).
 
+<p align="center">
+  <img src="hysteroscopy-overview.gif" alt="Overview video" width="85%">
+  <br>
+  <sub><a href="hysteroscopy-overview.mp4">Watch in full quality</a></sub>
+</p>
+
+
 **Role:** sole engineer - pipeline design, model integration, evaluation methodology, infrastructure, both web apps and the rating platform. Clinical rules and annotations by the study's physicians.
 
 **Stack:** AWS Bedrock · Claude Sonnet 4.5 · Python 3.12 · Lambda · API Gateway · Cognito · AWS CDK · AWS Amplify · Next.js · Supabase - Postgres with Row Level Security · Render
